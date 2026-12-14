@@ -19,5 +19,8 @@ old iPhones: single-threaded WASM, no cross-origin isolation needed.
 - `ort.wasm.min.js`, `ort-wasm-simd-threaded.*` — ONNX Runtime Web
 - `manifest.json`, `sw.js` — PWA shell and offline cache
 
-Prototype v0.1, Dec 13, 2026. Unverified on A12-era Safari; that is the
-first field test.
+Prototype v0.2, Dec 13, 2026. Wave 2: plain-English story and onboarding
+(your words for your pile), tap-to-correct guesses with on-device
+persistence and JSON export, and a geometry map that draws your
+categories as shapes. Field test on an old iPhone: encoding works;
+wave 2 fixes saving (share-sheet button, no text highlighting).

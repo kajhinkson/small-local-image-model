@@ -1,0 +1,9 @@
+{
+  "name": "Encoder — what your photos are",
+  "short_name": "Encoder",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#141210",
+  "theme_color": "#141210",
+  "icons": []
+}

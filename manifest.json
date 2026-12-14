@@ -1,9 +1,9 @@
 {
-  "name": "Encoder — what your photos are",
-  "short_name": "Encoder",
+  "name": "Keepsake — what your photos are",
+  "short_name": "Keepsake",
   "start_url": ".",
   "display": "standalone",
-  "background_color": "#141210",
-  "theme_color": "#141210",
+  "background_color": "#0a0f22",
+  "theme_color": "#0a0f22",
   "icons": []
 }

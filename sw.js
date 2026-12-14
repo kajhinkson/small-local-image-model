@@ -4,7 +4,7 @@
 // - Model/WASM/JS assets are cache-first; they only change with a
 //   VERSION bump.
 // Bump VERSION whenever assets change.
-var VERSION = "encoder-v3";
+var VERSION = "keepsake-v4";
 var ASSETS = ["labels.js", "encoder-core.js",
   "ort.wasm.min.js", "ort-wasm-simd-threaded.wasm",
   "ort-wasm-simd-threaded.mjs", "mobilenetv2-12-int8.onnx", "manifest.json"];

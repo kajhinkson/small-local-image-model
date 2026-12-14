@@ -3,17 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Encoder — what your photos are</title>
-<meta name="theme-color" content="#141210">
+<title>Keepsake — what your photos are</title>
+<meta name="theme-color" content="#0a0f22">
 <link rel="manifest" href="manifest.json">
 <style>
-  :root { --bg:#faf6ee; --card:#ffffff; --ink:#241d12; --muted:#5c5240;
-          --accent:#ff8c1e; --accent-text:#8a4500; --on-accent:#1a1206;
-          --line:#ddd2bd; --pre:#f3ecdc; }
+  /* Keepsake night-sky palette. Contrast measured numerically, both
+     themes, all text pairs >= 5.31:1 (WCAG AA floor is 4.5:1). */
+  :root { --bg:#e9ecf6; --card:#fbfcff; --ink:#1b2340; --muted:#454f73;
+          --accent:#ffb454; --accent-text:#9a4a00; --on-accent:#231300;
+          --line:#c9d0e4; --pre:#e6e9f4;
+          --display:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+          --body:"Avenir Next",Avenir,-apple-system,"Segoe UI",sans-serif;
+          --mono:ui-monospace,"SF Mono",Menlo,monospace; }
   @media (prefers-color-scheme: dark) {
-    :root { --bg:#141210; --card:#1e1b17; --ink:#f2ead9; --muted:#a89c85;
-            --accent:#ff8c1e; --accent-text:#ff8c1e; --on-accent:#1a1206;
-            --line:#35301f; --pre:#100e0b; }
+    :root { --bg:#0a0f22; --card:#121a33; --ink:#eef1ff; --muted:#aeb9da;
+            --accent:#ffb454; --accent-text:#ffb454; --on-accent:#231300;
+            --line:#2a3557; --pre:#0d1429; }
   }
   * { box-sizing:border-box;
       -webkit-user-select:none !important; user-select:none !important;
@@ -24,15 +29,19 @@
   img { -webkit-user-drag:none; }
   img.saveable { -webkit-touch-callout:default !important; }
   body { margin:0; background:var(--bg); color:var(--ink);
-         font:16px/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif;
-         padding:20px 16px 64px; max-width:720px; margin-inline:auto; }
-  h1 { font-size:28px; margin:8px 0 6px; letter-spacing:-.02em; }
-  h2 { font-size:20px; margin:0 0 8px; }
-  .story { margin:0 0 6px; font-size:17px; }
+         font:16px/1.55 var(--body);
+         padding:24px 16px 64px; max-width:720px; margin-inline:auto; }
+  h1 { font-family:var(--display); font-weight:600; font-size:44px;
+       line-height:1.05; margin:10px 0 4px; letter-spacing:.01em; }
+  h1 .star { color:var(--accent-text); font-size:26px; vertical-align:14px; }
+  h2 { font-family:var(--display); font-weight:600; font-size:24px;
+       margin:0 0 8px; letter-spacing:.01em; }
+  .story { margin:0 0 8px; font-size:17px; }
   .story b { font-weight:700; }
   .quiet { color:var(--muted); font-size:14px; }
   .card { background:var(--card); border:1px solid var(--line);
-          border-radius:16px; padding:16px; margin:16px 0; }
+          border-radius:18px; padding:18px; margin:16px 0;
+          box-shadow:0 10px 30px rgba(10,15,34,.10); }
   label.pick { display:block; text-align:center; background:var(--accent);
     color:var(--on-accent); font-weight:700; font-size:18px; padding:16px;
     border-radius:14px; cursor:pointer; min-height:56px; }
@@ -78,19 +87,20 @@
     color:var(--accent-text); cursor:pointer; font-family:inherit; }
   .save { display:block; text-align:center; margin-top:8px; color:var(--muted);
           font-size:14px; }
-  #geoCanvas { width:100%; border-radius:12px; background:var(--bg);
+  #geoCanvas { width:100%; border-radius:14px; background:#0a0f22;
                border:1px solid var(--line); display:block; }
   .legend { font-size:14px; color:var(--muted); margin-top:10px; }
   .legend li { margin:3px 0; }
   footer { color:var(--muted); font-size:13px; margin-top:28px; }
-  .buildstamp { color:var(--muted); font-size:13px; margin:0 0 10px; }
+  .buildstamp { color:var(--muted); font-family:var(--mono); font-size:12px;
+                letter-spacing:.08em; text-transform:uppercase; margin:0 0 14px; }
   #inAppBanner { display:none; border:1.5px solid var(--accent-text);
     border-radius:14px; padding:14px 16px; margin:14px 0; background:var(--card); }
   #inAppBanner p { margin:0 0 10px; }
   #saveOverlay { display:none; position:fixed; inset:0; z-index:50;
-    background:rgba(10,8,5,.94); padding:20px 16px; overflow:auto;
+    background:rgba(6,9,24,.96); padding:20px 16px; overflow:auto;
     text-align:center; }
-  #saveOverlay p { color:#f2ead9; font-size:17px; margin:8px 0 14px; }
+  #saveOverlay p { color:#f4f6ff; font-size:17px; margin:8px 0 14px; }
   #saveOverlay img { max-width:100%; border-radius:10px; }
   #saveOverlay button { margin-top:16px; padding:12px 22px; min-height:48px;
     font-size:16px; font-weight:600; border-radius:12px; border:0;
@@ -100,8 +110,8 @@
 </style>
 </head>
 <body>
-<h1>Encoder</h1>
-<p class="buildstamp">build v3 · Dec 13</p>
+<h1>Keepsake <span class="star" aria-hidden="true">✦</span></h1>
+<p class="buildstamp">build v4 · Dec 14</p>
 <p class="story">Your phone is full of photos you never look at again.
 Screenshots saved for later. Ten shots of the same moment. Receipts.
 This page runs a <b>tiny model, right here on your phone</b>, that measures
@@ -141,15 +151,16 @@ Tap the ones that sound like you, or add your own.</p>
 
 <section class="card" id="geoCard">
   <h2>The shape of your photos</h2>
-  <p style="margin:0" id="geoIntro">As you encode photos, they land here.
-  Photos the model sees similarly sit close together, and your categories
-  become shapes you can point at.</p>
-  <canvas id="geoCanvas" width="640" height="480" style="margin-top:12px"
-    aria-label="Map of your encoded photos, grouped into shapes by category"></canvas>
+  <p style="margin:0" id="geoIntro">As you encode photos, they land here as
+  stars. Photos the model sees similarly sit close together, and each of
+  your categories joins up into a constellation you can point at.</p>
+  <canvas id="geoCanvas" width="680" height="600" style="margin-top:12px"
+    aria-label="Constellation map of your encoded photos, grouped by category"></canvas>
   <ul class="legend" id="geoLegend"></ul>
   <p class="quiet">Closeness means the model reacted similarly to two photos.
-  It is a likeness map, not a truth map. Shapes: ● photo, ■ screenshot,
-  ▲ document or receipt. Labels are your words where you've corrected it.</p>
+  It is a likeness map, not a truth map. Stars: ● photo, ■ screenshot,
+  ▲ document or receipt. A ring means you corrected that one. Labels are
+  your words where you've corrected it.</p>
 </section>
 
 <section class="card" id="dataCard">
@@ -169,7 +180,7 @@ Tap the ones that sound like you, or add your own.</p>
 Guesses are translated from the model's built-in categories into plain
 words; the raw labels are in each photo's full encoding. People are not
 counted yet. First load downloads about 15 MB; after that it works offline
-from your home screen.<br>build v3 · Dec 13</footer>
+from your home screen.<br>build v4 · Dec 14</footer>
 
 <div id="saveOverlay" role="dialog" aria-label="Save this image">
   <p>Here's your image on its own.<br>
@@ -792,10 +803,10 @@ document.getElementById("exportBtn").onclick = function () {
   var payload = {
     exported_at: new Date().toISOString(),
     vocabulary: vocab, records: records,
-    note: "Encodings and corrections from the on-device Encoder. No image data included."
+    note: "Encodings and corrections from Keepsake, on this device. No image data included."
   };
   var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  var name = "encoder-my-data.json";
+  var name = "keepsake-my-data.json";
   var file = null;
   try { file = new File([blob], name, { type: "application/json" }); } catch (e) {}
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
@@ -824,11 +835,12 @@ document.getElementById("clearBtn").onclick = function () {
   statusEl.textContent = "Forgotten. This phone starts from zero.";
 };
 
-/* ---------- geometry: the shape of your photos ---------- */
+/* ---------- geometry: constellations of your photos ---------- */
 /* Likeness = cosine similarity of the model's sparse reaction vectors.
    Layout = first two principal components (power iteration), so photos
-   the model reacts to similarly land near each other. Categories are
-   drawn as literal shapes: a hull around each category's points. */
+   the model reacts to similarly land near each other. Each category is
+   drawn as a constellation: stars joined by the shortest set of lines,
+   labels placed in safe zones with leader lines, never clipped. */
 function pca2(recs) {
   var dims = {}, dimList = [];
   recs.forEach(function (r) {
@@ -899,94 +911,284 @@ function convexHull(pts) {
 }
 
 var SHAPE_FOR_TYPE = { photo: "circle", screenshot: "square", document: "triangle", receipt: "triangle" };
+
+/* constellation-layout:start */
+/* Pure layout helpers (no canvas), so label placement can be tested
+   headlessly. measure(text) returns pixel width at the label font. */
+function wrapLabel(text, maxW, measure) {
+  var words = String(text).split(/\s+/), lines = [], cur = "";
+  words.forEach(function (w) {
+    var trial = cur ? cur + " " + w : w;
+    if (measure(trial) <= maxW || !cur) cur = trial;
+    else { lines.push(cur); cur = w; }
+  });
+  if (cur) lines.push(cur);
+  return lines.slice(0, 3);
+}
+function mstEdges(pts) {
+  /* Prim's algorithm: the fewest, shortest lines joining every star. */
+  var n = pts.length, edges = [];
+  if (n < 2) return edges;
+  var inTree = [true], dist = [], from = [], i, j;
+  for (i = 1; i < n; i++) {
+    var dx = pts[i].px - pts[0].px, dy = pts[i].py - pts[0].py;
+    dist[i] = dx * dx + dy * dy; from[i] = 0; inTree[i] = false;
+  }
+  for (var step = 1; step < n; step++) {
+    var best = -1, bestD = Infinity;
+    for (i = 1; i < n; i++) if (!inTree[i] && dist[i] < bestD) { bestD = dist[i]; best = i; }
+    if (best < 0) break;
+    inTree[best] = true;
+    edges.push([from[best], best]);
+    for (j = 1; j < n; j++) {
+      if (inTree[j]) continue;
+      var ddx = pts[j].px - pts[best].px, ddy = pts[j].py - pts[best].py;
+      var d = ddx * ddx + ddy * ddy;
+      if (d < dist[j]) { dist[j] = d; from[j] = best; }
+    }
+  }
+  return edges;
+}
+function placeLabels(cats, W, H, measure) {
+  /* cats: [{cat, count, cx, cy, pts:[{px,py}]}] largest first.
+     Returns boxes [{x,y,w,h,lines,anchor:{px,py}}] that stay inside the
+     canvas and avoid each other and the stars as far as possible. */
+  var placed = [], boxes = [];
+  var radii = [36, 54, 76, 102, 132];
+  cats.forEach(function (c) {
+    var lines = wrapLabel(c.cat, 128, measure);
+    var textW = 0;
+    lines.forEach(function (l) { textW = Math.max(textW, measure(l)); });
+    var countW = measure(" · " + c.count);
+    var w = Math.min(W - 12, Math.max(textW, Math.min(128, textW)) + countW + 18);
+    var h = lines.length * 17 + 12;
+    var best = null, bestScore = Infinity;
+    for (var ri = 0; ri < radii.length; ri++) {
+      for (var ai = 0; ai < 16; ai++) {
+        var ang = (ai / 16) * Math.PI * 2 + (ri % 2) * 0.2;
+        var cxp = c.cx + Math.cos(ang) * radii[ri];
+        var cyp = c.cy + Math.sin(ang) * radii[ri] * 0.82;
+        var x = Math.max(6, Math.min(W - 6 - w, cxp - w / 2));
+        var y = Math.max(6, Math.min(H - 6 - h, cyp - h / 2));
+        var shift = Math.abs(x - (cxp - w / 2)) + Math.abs(y - (cyp - h / 2));
+        var score = radii[ri] * 0.35 + shift * 2;
+        placed.forEach(function (b) {
+          var ox = Math.max(0, Math.min(x + w, b.x + b.w) - Math.max(x, b.x));
+          var oy = Math.max(0, Math.min(y + h, b.y + b.h) - Math.max(y, b.y));
+          score += ox * oy * 4;
+        });
+        cats.forEach(function (o) {
+          o.pts.forEach(function (p) {
+            if (p.px > x - 12 && p.px < x + w + 12 && p.py > y - 12 && p.py < y + h + 12) score += 900;
+          });
+        });
+        if (score < bestScore) { bestScore = score; best = { x: x, y: y, w: w, h: h, lines: lines }; }
+      }
+    }
+    /* anchor: the group's star nearest the label box centre */
+    var bcx = best.x + best.w / 2, bcy = best.y + best.h / 2, anchor = c.pts[0], ad = Infinity;
+    c.pts.forEach(function (p) {
+      var d = (p.px - bcx) * (p.px - bcx) + (p.py - bcy) * (p.py - bcy);
+      if (d < ad) { ad = d; anchor = p; }
+    });
+    best.anchor = anchor;
+    placed.push(best);
+    boxes.push(best);
+  });
+  /* Relaxation: nudge overlapping pills apart, staying in bounds. */
+  for (var iter = 0; iter < 80; iter++) {
+    var moved = false;
+    for (var i = 0; i < boxes.length; i++) {
+      for (var j = i + 1; j < boxes.length; j++) {
+        var a = boxes[i], b = boxes[j];
+        var ox = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+        var oy = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+        if (ox > 0 && oy > 0) {
+          moved = true;
+          if (ox < oy) {
+            var dirx = (a.x + a.w / 2) < (b.x + b.w / 2) ? -1 : 1;
+            a.x += dirx * (ox / 2 + 1); b.x -= dirx * (ox / 2 + 1);
+          } else {
+            var diry = (a.y + a.h / 2) < (b.y + b.h / 2) ? -1 : 1;
+            a.y += diry * (oy / 2 + 1); b.y -= diry * (oy / 2 + 1);
+          }
+          [a, b].forEach(function (bx) {
+            bx.x = Math.max(6, Math.min(W - 6 - bx.w, bx.x));
+            bx.y = Math.max(6, Math.min(H - 6 - bx.h, bx.y));
+          });
+        }
+      }
+    }
+    if (!moved) break;
+  }
+  return boxes;
+}
+/* constellation-layout:end */
+
+function drawSky(ctx, W, H) {
+  var grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, "#0a0f22");
+  grad.addColorStop(0.55, "#101a3d");
+  grad.addColorStop(1, "#16224a");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, W, H);
+  /* deterministic field stars, so the sky is stable between redraws */
+  var seed = 20261214;
+  function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; }
+  for (var i = 0; i < 150; i++) {
+    var x = rnd() * W, y = rnd() * H, r = 0.5 + rnd() * 1.3, a = 0.18 + rnd() * 0.55;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(220,228,255," + a.toFixed(2) + ")"; ctx.fill();
+    if (rnd() > 0.93) { /* occasional sparkle cross */
+      ctx.strokeStyle = "rgba(220,228,255," + (a * 0.7).toFixed(2) + ")";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x - 5, y); ctx.lineTo(x + 5, y);
+      ctx.moveTo(x, y - 5); ctx.lineTo(x, y + 5);
+      ctx.stroke();
+    }
+  }
+}
+
 function drawGeometry() {
   var cv = document.getElementById("geoCanvas");
   var legend = document.getElementById("geoLegend");
   var ctx = cv.getContext("2d");
-  var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-  var ink = dark ? "#f2ead9" : "#241d12";
-  var muted = dark ? "#a89c85" : "#5c5240";
-  var accent = dark ? "#ff8c1e" : "#8a4500";
-  ctx.clearRect(0, 0, cv.width, cv.height);
+  var rectW = cv.getBoundingClientRect().width || 640;
+  var W = Math.max(320, Math.round(rectW));
+  var H = Math.max(400, Math.min(620, Math.round(W * 0.94)));
+  var dpr = Math.min(2, window.devicePixelRatio || 1);
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.height = H + "px";
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  drawSky(ctx, W, H);
   legend.innerHTML = "";
   var usable = records.filter(function (r) { return r.content && r.content.vector && r.content.vector.length; });
   if (usable.length < 3) {
-    ctx.fillStyle = muted;
-    ctx.font = "17px -apple-system, sans-serif";
+    ctx.fillStyle = "#cdd7f5";
+    ctx.font = "17px 'Avenir Next', Avenir, sans-serif";
     ctx.textAlign = "center";
     ctx.fillText(usable.length === 0
-      ? "No photos encoded yet."
-      : "Encode " + (3 - usable.length) + " more photo" + (3 - usable.length === 1 ? "" : "s") + " and the shapes appear.",
-      cv.width / 2, cv.height / 2);
+      ? "No stars yet. Encode a photo."
+      : "Encode " + (3 - usable.length) + " more photo" + (3 - usable.length === 1 ? "" : "s") + " and the constellations appear.",
+      W / 2, H / 2);
     return;
   }
   var pts = pca2(usable);
-  var pad = 56, W = cv.width, H = cv.height;
+  var padX = 74, padY = 64;
   var xs = pts.map(function (p) { return p.x; }), ys = pts.map(function (p) { return p.y; });
   var minX = Math.min.apply(null, xs), maxX = Math.max.apply(null, xs);
   var minY = Math.min.apply(null, ys), maxY = Math.max.apply(null, ys);
   var spanX = (maxX - minX) || 1, spanY = (maxY - minY) || 1;
   pts.forEach(function (p) {
-    p.px = pad + (p.x - minX) / spanX * (W - pad * 2);
-    p.py = H - pad - (p.y - minY) / spanY * (H - pad * 2);
+    p.px = padX + (p.x - minX) / spanX * (W - padX * 2);
+    p.py = H - padY - (p.y - minY) / spanY * (H - padY * 2);
     p.cat = categoryOf(p.rec);
   });
-  /* group by category, draw a hull shape per category with 3+ points */
   var groups = {};
   pts.forEach(function (p) { (groups[p.cat] = groups[p.cat] || []).push(p); });
-  var cats = Object.keys(groups).sort(function (a, b) { return groups[b].length - groups[a].length; });
-  ctx.lineWidth = 2;
-  cats.forEach(function (cat) {
-    var g = groups[cat];
-    if (g.length >= 3) {
-      var hull = convexHull(g.map(function (p) { return { x: p.px, y: p.py }; }));
-      /* inflate hull slightly around centroid so points sit inside */
-      var cx = 0, cy = 0;
-      hull.forEach(function (p) { cx += p.x; cy += p.y; });
-      cx /= hull.length; cy /= hull.length;
+  var cats = Object.keys(groups)
+    .sort(function (a, b) { return groups[b].length - groups[a].length; })
+    .map(function (cat) {
+      var g = groups[cat], cx = 0, cy = 0;
+      g.forEach(function (p) { cx += p.px; cy += p.py; });
+      return { cat: cat, count: g.length, pts: g, cx: cx / g.length, cy: cy / g.length };
+    });
+
+  /* constellation lines: minimum spanning tree inside each category */
+  cats.forEach(function (c) {
+    if (c.pts.length < 2) return;
+    ctx.strokeStyle = "rgba(255,180,84,0.75)";
+    ctx.lineWidth = 1.6;
+    mstEdges(c.pts).forEach(function (e) {
       ctx.beginPath();
-      hull.forEach(function (p, i) {
-        var ix = cx + (p.x - cx) * 1.18, iy = cy + (p.y - cy) * 1.18;
-        if (i === 0) ctx.moveTo(ix, iy); else ctx.lineTo(ix, iy);
-      });
-      ctx.closePath();
-      ctx.fillStyle = dark ? "rgba(255,140,30,0.10)" : "rgba(255,140,30,0.16)";
-      ctx.fill();
-      ctx.strokeStyle = accent;
+      ctx.moveTo(c.pts[e[0]].px, c.pts[e[0]].py);
+      ctx.lineTo(c.pts[e[1]].px, c.pts[e[1]].py);
       ctx.stroke();
-    }
-    /* label at centroid */
-    var lx = 0, ly = 0;
-    g.forEach(function (p) { lx += p.px; ly += p.py; });
-    lx /= g.length; ly /= g.length;
-    ctx.font = "bold 16px -apple-system, sans-serif";
-    ctx.textAlign = "center";
-    var label = cat + " (" + g.length + ")";
-    var tw = ctx.measureText(label).width;
-    ctx.fillStyle = dark ? "rgba(20,18,16,0.85)" : "rgba(250,246,238,0.9)";
-    ctx.fillRect(lx - tw / 2 - 6, ly - 26, tw + 12, 22);
-    ctx.fillStyle = ink;
-    ctx.fillText(label, lx, ly - 10);
-    var li = document.createElement("li");
-    li.textContent = cat + " — " + g.length + " photo" + (g.length === 1 ? "" : "s") +
-      (g.length >= 3 ? ", drawn as a shape" : "");
-    legend.appendChild(li);
+    });
   });
-  /* points, shaped by type (never colour alone) */
+
+  /* stars, shaped by type (never colour alone), ring = corrected */
   pts.forEach(function (p) {
+    var glow = ctx.createRadialGradient(p.px, p.py, 0, p.px, p.py, 16);
+    glow.addColorStop(0, "rgba(255,214,150,0.85)");
+    glow.addColorStop(0.35, "rgba(255,180,84,0.35)");
+    glow.addColorStop(1, "rgba(255,180,84,0)");
+    ctx.beginPath(); ctx.arc(p.px, p.py, 16, 0, Math.PI * 2);
+    ctx.fillStyle = glow; ctx.fill();
     var shape = SHAPE_FOR_TYPE[p.rec.type.label] || "circle";
     ctx.beginPath();
-    if (shape === "circle") ctx.arc(p.px, p.py, 6, 0, Math.PI * 2);
-    else if (shape === "square") ctx.rect(p.px - 6, p.py - 6, 12, 12);
-    else { ctx.moveTo(p.px, p.py - 7); ctx.lineTo(p.px + 7, p.py + 6); ctx.lineTo(p.px - 7, p.py + 6); ctx.closePath(); }
-    ctx.fillStyle = ink;
+    if (shape === "circle") ctx.arc(p.px, p.py, 5, 0, Math.PI * 2);
+    else if (shape === "square") ctx.rect(p.px - 5, p.py - 5, 10, 10);
+    else { ctx.moveTo(p.px, p.py - 6); ctx.lineTo(p.px + 6, p.py + 5); ctx.lineTo(p.px - 6, p.py + 5); ctx.closePath(); }
+    ctx.fillStyle = "#fff7e8";
     ctx.fill();
-    if (p.rec.correction) { /* ring marks a corrected photo */
+    ctx.strokeStyle = "rgba(255,180,84,0.9)"; ctx.lineWidth = 1.2; ctx.stroke();
+    if (p.rec.correction) {
       ctx.beginPath(); ctx.arc(p.px, p.py, 11, 0, Math.PI * 2);
-      ctx.strokeStyle = accent; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.strokeStyle = "#ffb454"; ctx.lineWidth = 2.2; ctx.stroke();
     }
   });
+
+  /* labels in safe zones, leader line back to the nearest star */
+  ctx.font = "600 14px 'Avenir Next', Avenir, sans-serif";
+  var measure = function (t) { return ctx.measureText(t).width; };
+  /* On a phone, 30+ labels cannot all fit; label the biggest
+     constellations on the sky and list every category below. */
+  var MAX_LABELS = 14;
+  var labelCats = cats.slice(0, MAX_LABELS);
+  var boxes = placeLabels(labelCats, W, H, measure);
+  labelCats.forEach(function (c, i) {
+    var b = boxes[i];
+    var ex = Math.max(b.x, Math.min(b.x + b.w, b.anchor.px));
+    var ey = Math.max(b.y, Math.min(b.y + b.h, b.anchor.py));
+    ctx.strokeStyle = "rgba(205,215,245,0.65)";
+    ctx.lineWidth = 1.2;
+    ctx.beginPath(); ctx.moveTo(b.anchor.px, b.anchor.py); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.beginPath(); ctx.arc(b.anchor.px, b.anchor.py, 2.4, 0, Math.PI * 2);
+    ctx.fillStyle = "#cdd7f5"; ctx.fill();
+    /* pill */
+    var r = 9;
+    ctx.beginPath();
+    ctx.moveTo(b.x + r, b.y);
+    ctx.arcTo(b.x + b.w, b.y, b.x + b.w, b.y + b.h, r);
+    ctx.arcTo(b.x + b.w, b.y + b.h, b.x, b.y + b.h, r);
+    ctx.arcTo(b.x, b.y + b.h, b.x, b.y, r);
+    ctx.arcTo(b.x, b.y, b.x + b.w, b.y, r);
+    ctx.closePath();
+    ctx.fillStyle = "rgba(10,15,34,0.92)"; ctx.fill();
+    ctx.strokeStyle = "rgba(255,180,84,0.65)"; ctx.lineWidth = 1.2; ctx.stroke();
+    ctx.textAlign = "left";
+    b.lines.forEach(function (line, li) {
+      var ly = b.y + 20 + li * 17;
+      ctx.fillStyle = "#f4f6ff";
+      ctx.fillText(line, b.x + 9, ly);
+      if (li === b.lines.length - 1) {
+        ctx.fillStyle = "#ffb454";
+        ctx.fillText(" · " + c.count, b.x + 9 + measure(line), ly);
+      }
+    });
+  });
+  if (cats.length > MAX_LABELS) {
+    ctx.font = "600 13px 'Avenir Next', Avenir, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(10,15,34,0.92)";
+    var note = "+" + (cats.length - MAX_LABELS) + " more in the list below";
+    ctx.fillRect(8, H - 30, measure(note) + 16, 22);
+    ctx.fillStyle = "#cdd7f5";
+    ctx.fillText(note, 16, H - 15);
+  }
+  cats.forEach(function (c) {
+    var li2 = document.createElement("li");
+    li2.textContent = c.cat + " — " + c.count + " photo" + (c.count === 1 ? ", a lone star" : "s, joined as a constellation");
+    legend.appendChild(li2);
+  });
 }
+var geoResizeTimer = null;
+window.addEventListener("resize", function () {
+  clearTimeout(geoResizeTimer);
+  geoResizeTimer = setTimeout(drawGeometry, 180);
+});
 
 /* ---------- file handling + init ---------- */
 document.getElementById("files").addEventListener("change", function (ev) {

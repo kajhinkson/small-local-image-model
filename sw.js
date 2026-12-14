@@ -1,6 +1,6 @@
 // Cache the shell + model on first load so the encoder works offline
 // from the home screen. Bump VERSION to invalidate.
-var VERSION = "encoder-v1";
+var VERSION = "encoder-v2";
 var ASSETS = ["./", "index.html", "labels.js", "encoder-core.js",
   "ort.wasm.min.js", "ort-wasm-simd-threaded.wasm",
   "ort-wasm-simd-threaded.mjs", "mobilenetv2-12-int8.onnx", "manifest.json"];

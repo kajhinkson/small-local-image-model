@@ -12,7 +12,11 @@
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink);
          font:16px/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif;
-         padding:20px 16px 64px; max-width:720px; margin-inline:auto; }
+         padding:20px 16px 64px; max-width:720px; margin-inline:auto;
+         -webkit-user-select:none; user-select:none;
+         -webkit-touch-callout:none; }
+  pre, input[type=text] { -webkit-user-select:text; user-select:text; }
+  img.saveable { -webkit-touch-callout:default; }
   h1 { font-size:26px; margin:8px 0 4px; letter-spacing:-.02em; }
   .sub { color:var(--muted); margin:0 0 20px; }
   .sub b { color:var(--ink); font-weight:600; }
@@ -247,19 +251,53 @@ function charmEdit(img, enc, card) {
   ctx.font = "bold " + Math.max(18, Math.round(w / 28)) + "px 'Courier New', monospace";
   ctx.fillStyle = "#ff8c1e"; ctx.textAlign = "right";
   ctx.fillText(stamp, border + w - 18, border + h - 16);
-  card.appendChild(cv);
-  var a = document.createElement("a");
-  a.className = "save"; a.textContent = "Long-press the image to save it, or tap here";
-  a.href = cv.toDataURL("image/jpeg", 0.9);
-  a.download = enc.file.name.replace(/\.[^.]+$/, "") + "-charm.jpg";
-  card.appendChild(a);
+  // Show as a real <img> (iOS long-press can save an img, not a canvas),
+  // plus an explicit Save button using the share sheet.
+  var name = enc.file.name.replace(/\.[^.]+$/, "") + "-charm.jpg";
+  var out = document.createElement("img");
+  out.className = "thumb saveable";
+  out.alt = "Charm edit of " + enc.file.name;
+  out.src = cv.toDataURL("image/jpeg", 0.9);
+  out.style.marginTop = "12px";
+  card.appendChild(out);
+  var saveBtn = document.createElement("button");
+  saveBtn.className = "charm";
+  saveBtn.textContent = "Save this image";
+  saveBtn.onclick = function () { saveCanvas(cv, name, saveBtn); };
+  card.appendChild(saveBtn);
+  var hint = document.createElement("span");
+  hint.className = "save";
+  hint.textContent = "Or long-press the image and choose Save Image.";
+  card.appendChild(hint);
+}
+
+function saveCanvas(cv, name, btn) {
+  var done = function (msg) { if (btn) btn.textContent = msg; };
+  if (!cv.toBlob) { window.open(cv.toDataURL("image/jpeg", 0.9), "_blank"); return; }
+  cv.toBlob(function (blob) {
+    if (!blob) { done("Save failed — long-press the image instead"); return; }
+    var file = null;
+    try { file = new File([blob], name, { type: "image/jpeg" }); } catch (e) {}
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: name }).then(function () {
+        done("Saved ✓");
+      }).catch(function () { /* user closed the sheet: leave button as-is */ });
+      return;
+    }
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url; a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    done("Saved ✓");
+  }, "image/jpeg", 0.9);
 }
 
 function render(enc, img, url) {
   var card = document.createElement("div"); card.className = "card";
   var top = enc.content.top5[0];
   var unused = enc.unused;
-  var html = '<img class="thumb" src="' + url + '" alt="">' +
+  var html = '<img class="thumb saveable" src="' + url + '" alt="">' +
     '<div class="row">' +
     '<span class="tag"><b>' + enc.type.label + "</b> " + Math.round(enc.type.confidence * 100) + "%</span>" +
     (enc.content.scene_bucket ? '<span class="tag"><b>' + enc.content.scene_bucket + "</b></span>" : "") +

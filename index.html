@@ -15,14 +15,17 @@
             --accent:#ff8c1e; --accent-text:#ff8c1e; --on-accent:#1a1206;
             --line:#35301f; --pre:#100e0b; }
   }
-  * { box-sizing:border-box; }
+  * { box-sizing:border-box;
+      -webkit-user-select:none !important; user-select:none !important;
+      -webkit-touch-callout:none !important; }
+  input[type=text], textarea {
+      -webkit-user-select:text !important; user-select:text !important;
+      -webkit-touch-callout:default !important; }
+  img { -webkit-user-drag:none; }
+  img.saveable { -webkit-touch-callout:default !important; }
   body { margin:0; background:var(--bg); color:var(--ink);
          font:16px/1.5 -apple-system, "Helvetica Neue", Arial, sans-serif;
-         padding:20px 16px 64px; max-width:720px; margin-inline:auto;
-         -webkit-user-select:none; user-select:none;
-         -webkit-touch-callout:none; }
-  pre, input[type=text] { -webkit-user-select:text; user-select:text; }
-  img.saveable { -webkit-touch-callout:default; }
+         padding:20px 16px 64px; max-width:720px; margin-inline:auto; }
   h1 { font-size:28px; margin:8px 0 6px; letter-spacing:-.02em; }
   h2 { font-size:20px; margin:0 0 8px; }
   .story { margin:0 0 6px; font-size:17px; }
@@ -80,17 +83,39 @@
   .legend { font-size:14px; color:var(--muted); margin-top:10px; }
   .legend li { margin:3px 0; }
   footer { color:var(--muted); font-size:13px; margin-top:28px; }
+  .buildstamp { color:var(--muted); font-size:13px; margin:0 0 10px; }
+  #inAppBanner { display:none; border:1.5px solid var(--accent-text);
+    border-radius:14px; padding:14px 16px; margin:14px 0; background:var(--card); }
+  #inAppBanner p { margin:0 0 10px; }
+  #saveOverlay { display:none; position:fixed; inset:0; z-index:50;
+    background:rgba(10,8,5,.94); padding:20px 16px; overflow:auto;
+    text-align:center; }
+  #saveOverlay p { color:#f2ead9; font-size:17px; margin:8px 0 14px; }
+  #saveOverlay img { max-width:100%; border-radius:10px; }
+  #saveOverlay button { margin-top:16px; padding:12px 22px; min-height:48px;
+    font-size:16px; font-weight:600; border-radius:12px; border:0;
+    background:var(--accent); color:var(--on-accent); cursor:pointer;
+    font-family:inherit; }
   :focus-visible { outline:3px solid var(--accent-text); outline-offset:2px; }
 </style>
 </head>
 <body>
 <h1>Encoder</h1>
+<p class="buildstamp">build v3 · Dec 13</p>
 <p class="story">Your phone is full of photos you never look at again.
 Screenshots saved for later. Ten shots of the same moment. Receipts.
 This page runs a <b>tiny model, right here on your phone</b>, that measures
 what each photo actually is.</p>
 <p class="story">Nothing is uploaded. No account. The photos never leave
 this device, and neither do your answers.</p>
+
+<div id="inAppBanner" role="note">
+  <p><b>You're viewing this inside another app.</b> Everything works here,
+  but saving images often doesn't. For saving, open this page in Safari:
+  copy the link, paste it into Safari.</p>
+  <button class="act" id="copyLinkBtn">Copy link</button>
+  <span class="quiet" id="copyLinkMsg" aria-live="polite"></span>
+</div>
 
 <section class="card" id="onboard">
   <h2>First, your words</h2>
@@ -144,7 +169,15 @@ Tap the ones that sound like you, or add your own.</p>
 Guesses are translated from the model's built-in categories into plain
 words; the raw labels are in each photo's full encoding. People are not
 counted yet. First load downloads about 15 MB; after that it works offline
-from your home screen.</footer>
+from your home screen.<br>build v3 · Dec 13</footer>
+
+<div id="saveOverlay" role="dialog" aria-label="Save this image">
+  <p>Here's your image on its own.<br>
+  <b>Long-press it, then choose Save Image.</b></p>
+  <img id="saveOverlayImg" class="saveable" alt="Your charm edit, ready to save">
+  <br>
+  <button id="saveOverlayClose">Done</button>
+</div>
 
 <script src="labels.js"></script>
 <script src="ort.wasm.min.js"></script>
@@ -328,7 +361,22 @@ ort.InferenceSession.create("mobilenetv2-12-int8.onnx", {
     " — measurements still work, guesses won't.";
 });
 if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("sw.js").catch(function () {});
+  /* Update discipline: check for a new worker on every load, and if a
+     new one takes control of a page that already had one, reload once
+     so the new build is what the user actually sees. (First install
+     also fires controllerchange via clients.claim; the hadController
+     check keeps that from reloading.) */
+  var hadController = !!navigator.serviceWorker.controller;
+  var reloadedForUpdate = false;
+  navigator.serviceWorker.addEventListener("controllerchange", function () {
+    if (hadController && !reloadedForUpdate) {
+      reloadedForUpdate = true;
+      location.reload();
+    }
+  });
+  navigator.serviceWorker.register("sw.js").then(function (reg) {
+    if (reg.update) reg.update().catch(function () {});
+  }).catch(function () {});
 }
 
 /* Minimal JPEG EXIF: Make (271), Model (272), DateTime (306/36867). */
@@ -504,44 +552,111 @@ function charmEdit(img, enc, card) {
   ctx.fillStyle = "#ff8c1e"; ctx.textAlign = "right";
   ctx.fillText(stamp, border + w - 18, border + h - 16);
   var name = enc.file.name.replace(/\.[^.]+$/, "") + "-charm.jpg";
+  var dataUrl = cv.toDataURL("image/jpeg", 0.9);
   var out = document.createElement("img");
   out.className = "thumb saveable";
   out.alt = "Charm edit of " + enc.file.name;
-  out.src = cv.toDataURL("image/jpeg", 0.9);
+  out.src = dataUrl;
   out.style.marginTop = "12px";
   card.appendChild(out);
+  /* Pre-build the shareable file now, so the Save tap itself is
+     synchronous. Share sheets and new tabs both want the tap's
+     user-activation; an async toBlob in between can lose it. */
+  var file = null, blob = null;
+  try {
+    var bin = atob(dataUrl.split(",")[1]);
+    var bytes = new Uint8Array(bin.length);
+    for (var bi = 0; bi < bin.length; bi++) bytes[bi] = bin.charCodeAt(bi);
+    blob = new Blob([bytes], { type: "image/jpeg" });
+    file = new File([bytes], name, { type: "image/jpeg" });
+  } catch (e) { file = null; blob = null; }
   var saveBtn = document.createElement("button");
   saveBtn.className = "charm";
   saveBtn.textContent = "Save this image";
-  saveBtn.onclick = function () { saveCanvas(cv, name, saveBtn); };
-  card.appendChild(saveBtn);
   var hint = document.createElement("span");
   hint.className = "save";
+  hint.setAttribute("aria-live", "polite");
   hint.textContent = "Or long-press the image and choose Save Image.";
+  saveBtn.onclick = function () { saveImage(file, blob, dataUrl, name, saveBtn, hint); };
+  card.appendChild(saveBtn);
   card.appendChild(hint);
 }
 
-function saveCanvas(cv, name, btn) {
-  var done = function (msg) { if (btn) btn.textContent = msg; };
-  if (!cv.toBlob) { window.open(cv.toDataURL("image/jpeg", 0.9), "_blank"); return; }
-  cv.toBlob(function (blob) {
-    if (!blob) { done("Save failed — long-press the image instead"); return; }
-    var file = null;
-    try { file = new File([blob], name, { type: "image/jpeg" }); } catch (e) {}
-    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: name }).then(function () {
-        done("Saved ✓");
-      }).catch(function () { /* user closed the sheet */ });
+/* Save ladder. In-app browsers (WKWebView) commonly break both
+   navigator.share-with-files and <a download>, and both used to fail
+   silently here. Every path now ends in one of: a share sheet, the
+   image opened on its own where long-press can save it, or a
+   plain-English message. Never silence. */
+function saveImage(file, blob, dataUrl, name, btn, hint) {
+  function say(msg) { if (hint) hint.textContent = msg; }
+  function openAlone() {
+    var w = null;
+    try {
+      var url = blob ? URL.createObjectURL(blob) : dataUrl;
+      w = window.open(url, "_blank");
+      if (w && blob) setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+    } catch (e) { w = null; }
+    if (w) {
+      say("Opened the image in a new tab. Long-press it there and choose Save Image.");
       return;
     }
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url; a.download = name;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
-    done("Saved ✓");
-  }, "image/jpeg", 0.9);
+    /* New tab blocked too (typical in-app browser): show the image
+       alone on this page with instructions. */
+    var overlay = document.getElementById("saveOverlay");
+    document.getElementById("saveOverlayImg").src = dataUrl;
+    overlay.style.display = "block";
+    say("Showing the image on its own — long-press it and choose Save Image.");
+  }
+  if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: name }).then(function () {
+      if (btn) btn.textContent = "Saved ✓";
+      say("Saved. It should be in your Photos now.");
+    }).catch(function (err) {
+      if (err && err.name === "AbortError") {
+        say("Share sheet closed, nothing saved. Tap Save again, or long-press the image.");
+      } else {
+        openAlone();
+      }
+    });
+    return;
+  }
+  openAlone();
 }
+document.getElementById("saveOverlayClose").onclick = function () {
+  document.getElementById("saveOverlay").style.display = "none";
+};
+
+/* In-app browser detection: iOS web views usually lack the Safari
+   token. Gentle hint only; nothing is blocked. */
+(function () {
+  var ua = navigator.userAgent || "";
+  var ios = /iPhone|iPad|iPod/.test(ua);
+  var inApp = /FBAN|FBAV|Instagram|Twitter|Line\/|MicroMessenger|Snapchat/.test(ua) ||
+              (ios && !/Safari\//.test(ua));
+  if (!inApp) return;
+  document.getElementById("inAppBanner").style.display = "block";
+  document.getElementById("copyLinkBtn").onclick = function () {
+    var msg = document.getElementById("copyLinkMsg");
+    var url = location.href;
+    function fallback() {
+      var ta = document.createElement("textarea");
+      ta.value = url;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      ta.remove();
+      msg.textContent = ok ? "Copied — paste it into Safari."
+                           : "Copy this link into Safari: " + url;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () {
+        msg.textContent = "Copied — paste it into Safari.";
+      }).catch(fallback);
+    } else fallback();
+  };
+})();
 
 /* ---------- rendering + corrections ---------- */
 function esc(s) { return String(s).replace(/</g, "&lt;"); }
@@ -684,7 +799,13 @@ document.getElementById("exportBtn").onclick = function () {
   var file = null;
   try { file = new File([blob], name, { type: "application/json" }); } catch (e) {}
   if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-    navigator.share({ files: [file], title: name }).catch(function () {});
+    navigator.share({ files: [file], title: name }).then(function () {
+      statusEl.textContent = "Data exported. Keep that file somewhere safe; it is the only copy.";
+    }).catch(function (err) {
+      statusEl.textContent = (err && err.name === "AbortError")
+        ? "Export cancelled, nothing left this phone."
+        : "Sharing didn't work in this browser. Open this page in Safari and export from there.";
+    });
     return;
   }
   var url = URL.createObjectURL(blob);
@@ -692,6 +813,8 @@ document.getElementById("exportBtn").onclick = function () {
   a.href = url; a.download = name;
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  statusEl.textContent = "Export started. If no file appeared, this in-app " +
+    "browser blocked it — open the page in Safari and export from there.";
 };
 document.getElementById("clearBtn").onclick = function () {
   if (!window.confirm("Forget all encodings, corrections, and your words on this phone?")) return;
